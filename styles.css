@@ -157,6 +157,10 @@ legend, .limit-field > span { margin-bottom: 7px; color: var(--muted); font-size
   padding: clamp(7px, 1vw, 11px);
   border-radius: 19px;
   background: var(--cell);
+  cursor: default;
+  -webkit-user-select: none;
+  user-select: none;
+  caret-color: transparent;
 }
 .cell {
   position: relative;
@@ -171,10 +175,14 @@ legend, .limit-field > span { margin-bottom: 7px; color: var(--muted); font-size
   border-radius: clamp(10px, 1.6vw, 18px);
   background: #1b2933;
   cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+  caret-color: transparent;
   transition: background .14s ease, border-color .14s ease, transform .14s ease;
 }
 .cell:not(:disabled):hover { border-color: rgba(121, 200, 208, .45); background: #243641; transform: scale(.98); }
 .cell:disabled { cursor: default; }
+.cell-mark, .age-dot { pointer-events: none; user-select: none; caret-color: transparent; }
 .cell-mark { font-size: clamp(2.8rem, 7vh, 5.5rem); font-weight: 650; line-height: 1; }
 .cell-x .cell-mark { color: var(--x); }
 .cell-o .cell-mark { color: var(--o); }
