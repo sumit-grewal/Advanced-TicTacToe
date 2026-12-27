@@ -175,12 +175,17 @@ function connectRoom() {
 async function createRoom() {
   if (!API_BASE_URL) { setOnlineError(new Error("Cloudflare room service is not configured yet. Set API_BASE_URL in cloudflare-config.js after deploying the Worker.")); return; }
   elements.createRoom.disabled = true;
+  const hostName = elements.nameX.value.trim() || "Player X";
+  const roomMarkLimit = Math.min(9, Math.max(3, Number.parseInt(elements.limit.value, 10) || 3));
+  const roomDifficulty = document.querySelector('input[name="difficulty"]:checked')?.value ?? "easy";
   try {
     const result = await apiRequest("/api/rooms", { method: "POST", body: JSON.stringify({
-      players: { X: elements.nameX.value.trim() || "Player X", O: "Player O" },
-      markLimit: Math.min(9, Math.max(3, Number.parseInt(elements.limit.value, 10) || 3)),
-      difficulty: document.querySelector('input[name="difficulty"]:checked')?.value ?? "easy",
+      players: { X: hostName, O: "Player O" }, markLimit: roomMarkLimit, difficulty: roomDifficulty,
     }) });
+    players.X = hostName;
+    markLimit = roomMarkLimit;
+    difficulty = roomDifficulty;
+    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ players, markLimit, difficulty })); } catch { /* Room can still start if browser storage is unavailable. */ }
     roomSession = { roomCode: result.roomCode, symbol: result.symbol, playerToken: result.playerToken, round: result.round ?? 1 };
     saveRoomSession();
     roomPresence = { joined: false, connected: { X: false, O: false } };
