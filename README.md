@@ -1,6 +1,6 @@
-# Disappearing Tic-Tac-Toe
+# Advanced Tic-Tac-Toe
 
-A two-player disappearing Tic-Tac-Toe game. This repository contains a browser version and the original Python desktop version.
+A two-player Tic-Tac-Toe game with marks that disappear after a configurable number of moves. This repository contains browser and Python desktop versions.
 
 ## Web version
 
@@ -36,7 +36,7 @@ To build a standalone Windows executable:
 
 ```powershell
 python -m pip install pyinstaller
-python -m PyInstaller --onefile --windowed --name DisappearingTicTacToe disappearing_tictactoe.py
+python -m PyInstaller --onefile --windowed --name AdvancedTicTacToe disappearing_tictactoe.py
 ```
 
-The executable is written to `dist/DisappearingTicTacToe.exe`. The desktop app saves its last 10 completed rounds in `Documents/DisappearingTicTacToe/last_10_games.json`.
+The executable is written to `dist/AdvancedTicTacToe.exe`. Existing desktop history remains in `Documents/DisappearingTicTacToe/last_10_games.json`.

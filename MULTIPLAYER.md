@@ -15,7 +15,7 @@ npm exec --yes --package wrangler -- wrangler login
 npm exec --yes --package wrangler -- wrangler deploy --config worker/wrangler.jsonc
 ```
 
-Wrangler opens Cloudflare's authorization flow for `wrangler login`. After deploy, note the Worker URL shown in the output, usually `https://disappearing-tictactoe-room-api.<your-subdomain>.workers.dev`.
+Wrangler opens Cloudflare's authorization flow for `wrangler login`. After deploy, note the Worker URL shown in the output, usually `https://advanced-tictactoe-room-api.<your-subdomain>.workers.dev`.
 
 Edit `cloudflare-config.js` and set `API_BASE_URL` to that HTTPS URL, without a trailing slash. Commit and publish the web files from this branch to GitHub Pages. If Pages currently publishes `web-version`, change **Settings → Pages → Build and deployment → Deploy from a branch** to `cloudflare-multiplayer` and `/(root)`. The room Worker deploy and the Pages publish are separate steps.
 

@@ -18,10 +18,10 @@ LINES = ((0, 1, 2), (3, 4, 5), (6, 7, 8), (0, 3, 6),
          (1, 4, 7), (2, 5, 8), (0, 4, 8), (2, 4, 6))
 
 
-class DisappearingTicTacToe:
+class AdvancedTicTacToe:
     def __init__(self, root):
         self.root = root
-        root.title("Disappearing Tic-Tac-Toe")
+        root.title("Advanced Tic-Tac-Toe")
         root.configure(bg=BG)
         root.geometry("1050x760")
         root.minsize(760, 650)
@@ -47,7 +47,7 @@ class DisappearingTicTacToe:
         header.pack(fill="x", pady=(0, 16))
         brand = tk.Frame(header, bg=BG)
         brand.pack(side="left")
-        tk.Label(brand, text="DISAPPEARING", font=self.title_font, fg=TEXT, bg=BG).pack(anchor="w")
+        tk.Label(brand, text="ADVANCED", font=self.title_font, fg=TEXT, bg=BG).pack(anchor="w")
         tk.Label(brand, text="TIC-TAC-TOE", font=("Segoe UI", 9, "bold"), fg=O_COLOR, bg=BG).pack(anchor="w")
         tk.Label(header, text="TWO PLAYER  ·  PASS AND PLAY", font=("Segoe UI", 9, "bold"),
                  fg=MUTED, bg=BG).pack(side="right", anchor="s", pady=(0, 6))
@@ -303,5 +303,5 @@ class DisappearingTicTacToe:
 
 if __name__ == "__main__":
     root = tk.Tk()
-    DisappearingTicTacToe(root)
+    AdvancedTicTacToe(root)
     root.mainloop()
