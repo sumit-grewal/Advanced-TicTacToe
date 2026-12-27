@@ -120,8 +120,8 @@ class DisappearingTicTacToe:
                                   padx=10, pady=6, fg=BG, bg=X_COLOR)
         self.turn_pill.pack(side="right")
 
-        self.canvas = tk.Canvas(game, bg=BG, highlightthickness=0, cursor="hand2", width=520, height=520)
-        self.canvas.pack(fill="both", expand=True)
+        self.canvas = tk.Canvas(game, bg=BG, highlightthickness=0, cursor="hand2", width=520, height=480)
+        self.canvas.pack(fill="x")
         self.canvas.bind("<Configure>", lambda _event: self.draw_board())
         self.canvas.bind("<Button-1>", self.on_click)
 
@@ -179,7 +179,7 @@ class DisappearingTicTacToe:
         if self.winner or self.draw:
             return
         width, height = self.canvas.winfo_width(), self.canvas.winfo_height()
-        size = min(width, height, 560) - 24
+        size = min(width, height, 500) - 24
         x0, y0 = (width - size) / 2, (height - size) / 2
         col = int((event.x - x0) * 3 / size) if size else -1
         row = int((event.y - y0) * 3 / size) if size else -1
