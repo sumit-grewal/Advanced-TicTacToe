@@ -1,43 +1,40 @@
 # Disappearing Tic-Tac-Toe
 
-A two-player desktop Tic-Tac-Toe game built with Python and Tkinter. Each player can keep a configurable number of their newest marks. When a player places a mark beyond that limit, their oldest mark disappears.
+A two-player disappearing Tic-Tac-Toe game. This repository contains a browser version and the original Python desktop version.
 
-## Features
+## Web version
 
-- Configure player names for X and O.
-- Keep between 3 and 9 marks per player.
-- Easy mode shows a dot on each player's oldest mark, which will disappear on their next move. Hard mode hides this hint.
-- Detects wins, full-board draws, and repeating positions.
-- Tracks round scores and saves the last 10 completed games as JSON.
-- Compact two-column layout that keeps the board a readable size when the window is maximized.
+The static browser game is in `index.html`, `styles.css`, and `app.js`. It has no third-party dependencies or build step.
 
-## Run from source
+To run it locally, start Python's built-in web server from the repository folder:
 
-Python 3.10 or later with Tkinter is recommended. On Windows, run:
+```powershell
+python -m http.server 8000
+```
+
+Then open `http://localhost:8000` in a browser.
+
+### Host with GitHub Pages
+
+The web files are at the root of the `web-version` branch. In the repository's **Settings → Pages**, choose **Deploy from a branch**, select `web-version` and `/(root)`, then save. GitHub Pages will publish the static site at:
+
+`https://sumit-grewal.github.io/Advanced-TicTacToe/`
+
+The browser version supports named X and O players, a mark limit from 3 to 9, Easy and Hard difficulty, wins and draws, and a recent-games list. The last 10 completed rounds and settings are saved in the current browser's local storage. Use **Export** to download the game history as `last_10_games.json`.
+
+## Desktop version
+
+The Tkinter app is `disappearing_tictactoe.py`. Python 3.10 or later with Tkinter is recommended. Run it with:
 
 ```powershell
 python disappearing_tictactoe.py
 ```
 
-Tkinter is included with most standard Windows Python installations.
-
-## Build a Windows executable
-
-Install PyInstaller, then build the standalone windowed executable:
+To build a standalone Windows executable:
 
 ```powershell
 python -m pip install pyinstaller
 python -m PyInstaller --onefile --windowed --name DisappearingTicTacToe disappearing_tictactoe.py
 ```
 
-The executable is written to `dist/DisappearingTicTacToe.exe`.
-
-## Saved games
-
-Completed rounds are stored in:
-
-```text
-Documents/DisappearingTicTacToe/last_10_games.json
-```
-
-The JSON file contains up to the 10 most recently completed rounds, including player names, settings, result, completion time, and move details.
+The executable is written to `dist/DisappearingTicTacToe.exe`. The desktop app saves its last 10 completed rounds in `Documents/DisappearingTicTacToe/last_10_games.json`.

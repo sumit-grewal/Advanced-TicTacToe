@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101820">
+  <meta name="description" content="A two-player disappearing Tic-Tac-Toe game. Keep your newest marks and race to make three in a row.">
+  <title>Disappearing Tic-Tac-Toe</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="page-header">
+      <div>
+        <p class="eyebrow">TWO PLAYER · PASS AND PLAY</p>
+        <h1>Disappearing<span> Tic-Tac-Toe</span></h1>
+      </div>
+      <p class="header-note">Make your line before your marks fade.</p>
+    </header>
+
+    <div class="game-layout">
+      <aside class="sidebar" aria-label="Game setup and information">
+        <section class="panel setup-panel">
+          <h2>Round setup</h2>
+          <form id="settings-form">
+            <fieldset class="player-fields">
+              <legend>Player names</legend>
+              <label class="name-field x-field">
+                <span class="symbol-label">X</span>
+                <input id="name-x" name="name-x" maxlength="24" autocomplete="off" value="Player X" aria-label="Name for player X">
+              </label>
+              <label class="name-field o-field">
+                <span class="symbol-label">O</span>
+                <input id="name-o" name="name-o" maxlength="24" autocomplete="off" value="Player O" aria-label="Name for player O">
+              </label>
+            </fieldset>
+
+            <label class="limit-field" for="mark-limit">
+              <span>Marks to keep</span>
+              <input id="mark-limit" type="number" min="3" max="9" step="1" value="3">
+            </label>
+
+            <fieldset class="difficulty-field">
+              <legend>Difficulty</legend>
+              <div class="segmented-control">
+                <label><input type="radio" name="difficulty" value="easy" checked><span>Easy</span></label>
+                <label><input type="radio" name="difficulty" value="hard"><span>Hard</span></label>
+              </div>
+            </fieldset>
+
+            <button class="primary-button" type="submit">Apply · New round</button>
+          </form>
+        </section>
+
+        <section class="panel rules-panel">
+          <h2>Quick rules</h2>
+          <p id="rules-copy">Keep 3 marks. Your oldest disappears when you place another. Make three in a row to win.</p>
+          <p id="hint-copy" class="hint-copy">Easy shows a dot on your oldest mark.</p>
+        </section>
+
+        <section class="panel history-panel">
+          <div class="panel-heading-row">
+            <h2>Recent rounds</h2>
+            <button id="export-games" class="text-button" type="button" title="Download the last 10 games as JSON">Export</button>
+          </div>
+          <ol id="recent-games" class="recent-games" aria-live="polite"></ol>
+          <p id="empty-history" class="empty-history">Finished rounds will appear here.</p>
+          <p class="storage-note">Saved in this browser on this device.</p>
+        </section>
+      </aside>
+
+      <section class="play-area" aria-label="Game board">
+        <div class="status-card" aria-live="polite">
+          <h2 id="game-status">Player X's turn</h2>
+          <span id="turn-pill" class="turn-pill x-pill">X · Player X</span>
+        </div>
+
+        <div id="board" class="board" role="group" aria-label="Tic-Tac-Toe board"></div>
+
+        <div class="score-row" aria-label="Round score">
+          <span id="score-x" class="score-x">Player X (X): 0</span>
+          <span id="score-draws" class="score-draws">0 draws</span>
+          <span id="score-o" class="score-o">Player O (O): 0</span>
+        </div>
+        <p class="keyboard-note">Choose an empty square to place your mark.</p>
+      </section>
+    </div>
+    <footer class="page-footer">Disappearing Tic-Tac-Toe <span>·</span> Set your rules, then take turns on the same screen.</footer>
+  </main>
+</body>
+</html>
