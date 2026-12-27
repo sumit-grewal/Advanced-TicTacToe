@@ -108,9 +108,22 @@ class DisappearingTicTacToe:
         history_panel = tk.Frame(sidebar, bg=PANEL, padx=16, pady=13)
         history_panel.pack(fill="x", pady=(12, 0))
         tk.Label(history_panel, text="RECENT ROUNDS", font=("Segoe UI", 9, "bold"), fg=GOLD, bg=PANEL).pack(anchor="w")
-        self.history_label = tk.Label(history_panel, text="", font=self.small_font, fg=MUTED,
-                                      bg=PANEL, justify="left", anchor="w", wraplength=245)
-        self.history_label.pack(anchor="w", pady=(7, 0))
+        history_body = tk.Frame(history_panel, bg=PANEL)
+        history_body.pack(fill="x", pady=(7, 0))
+        self.history_label = tk.Text(history_body, height=7, wrap="word", font=self.small_font,
+                                     fg=MUTED, bg=PANEL, relief="flat", bd=0,
+                                     highlightthickness=0, padx=0, pady=0,
+                                     spacing1=2, spacing3=3, state="disabled")
+        self.history_label.tag_configure("result", foreground=TEXT, font=("Segoe UI", 9, "bold"))
+        self.history_label.tag_configure("date", foreground=MUTED)
+        self.history_scrollbar = tk.Scrollbar(history_body, orient="vertical",
+                                               command=self.history_label.yview,
+                                               bg=PANEL, troughcolor=BOARD,
+                                               activebackground=GOLD, relief="flat", bd=0,
+                                               highlightthickness=0, width=10)
+        self.history_label.configure(yscrollcommand=self.history_scrollbar.set)
+        self.history_label.pack(side="left", fill="both", expand=True)
+        self.history_scrollbar.pack(side="right", fill="y")
 
         self.status_card = tk.Frame(game, bg=PANEL, padx=17, pady=12)
         self.status_card.pack(fill="x", pady=(0, 12))
@@ -178,11 +191,12 @@ class DisappearingTicTacToe:
     def on_click(self, event):
         if self.winner or self.draw:
             return
-        width, height = self.canvas.winfo_width(), self.canvas.winfo_height()
-        size = min(width, height, 500) - 24
-        x0, y0 = (width - size) / 2, (height - size) / 2
-        col = int((event.x - x0) * 3 / size) if size else -1
-        row = int((event.y - y0) * 3 / size) if size else -1
+        x0, y0, size = self.board_geometry()
+        if not (x0 <= event.x < x0 + size and y0 <= event.y < y0 + size):
+            return
+        cell = size / 3
+        col = int((event.x - x0) / cell)
+        row = int((event.y - y0) / cell)
         if not (0 <= row < 3 and 0 <= col < 3):
             return
         index = row * 3 + col
@@ -263,24 +277,32 @@ class DisappearingTicTacToe:
         hint = "Easy shows a dot on your oldest mark." if self.difficulty == "Easy" else "Hard hides the age hint."
         self.rules_label.config(text=(f"Keep {self.mark_limit} marks. Your oldest disappears when you place "
                                       f"another. Make three in a row to win.\n\n{hint}"))
+        self.history_label.configure(state="normal")
+        self.history_label.delete("1.0", tk.END)
         if self.recent_games:
-            lines = [f"{item.get('result', 'Unknown')}\n{self.format_game_date(item.get('completed_at'))}"
-                     for item in reversed(self.recent_games[-3:])]
-            self.history_label.config(text="\n".join(lines))
+            for item in reversed(self.recent_games):
+                self.history_label.insert(tk.END, f"{item.get('result', 'Unknown')}\n", "result")
+                self.history_label.insert(tk.END, f"{self.format_game_date(item.get('completed_at'))}\n\n", "date")
         else:
-            self.history_label.config(text="Completed rounds will show here.")
+            self.history_label.insert(tk.END, "Completed rounds will show here.", "date")
+        self.history_label.configure(state="disabled")
+        self.history_label.yview_moveto(0)
         self.draw_board()
+
+    def board_geometry(self):
+        width, height = self.canvas.winfo_width(), self.canvas.winfo_height()
+        size = min(width, height, 560) - 24
+        return (width - size) / 2, (height - size) / 2, size
 
     def draw_board(self):
         c = self.canvas
         if not c.winfo_exists():
             return
         c.delete("all")
-        width, height = c.winfo_width(), c.winfo_height()
-        size = min(width, height, 560) - 24
+        x0, y0, size = self.board_geometry()
         if size < 10:
             return
-        x0, y0 = (width - size) / 2, (height - size) / 2
+        width, height = c.winfo_width(), c.winfo_height()
         cell = size / 3
         c.create_rectangle(x0, y0, x0 + size, y0 + size, fill=BOARD, outline=BOARD)
         for i in (1, 2):
