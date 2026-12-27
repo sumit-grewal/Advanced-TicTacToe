@@ -1,4 +1,4 @@
-# Disappearing Tic-Tac-Toe
+# Advanced Tic-Tac-Toe
 
 A two-player desktop Tic-Tac-Toe game built with Python and Tkinter. Each player can keep a configurable number of their newest marks. When a player places a mark beyond that limit, their oldest mark disappears.
 
@@ -27,10 +27,10 @@ Install PyInstaller, then build the standalone windowed executable:
 
 ```powershell
 python -m pip install pyinstaller
-python -m PyInstaller --onefile --windowed --name DisappearingTicTacToe disappearing_tictactoe.py
+python -m PyInstaller --onefile --windowed --name AdvancedTicTacToe disappearing_tictactoe.py
 ```
 
-The executable is written to `dist/DisappearingTicTacToe.exe`.
+The executable is written to `dist/AdvancedTicTacToe.exe`.
 
 ## Saved games
 
