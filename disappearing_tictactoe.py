@@ -236,6 +236,15 @@ class DisappearingTicTacToe:
         except OSError as exc:
             self.save_error = str(exc)
 
+    @staticmethod
+    def format_game_date(value):
+        try:
+            completed = datetime.fromisoformat(value)
+        except (TypeError, ValueError):
+            return "Date unavailable"
+        hour = completed.hour % 12 or 12
+        return f"{completed.strftime('%d %b %Y')}, {hour}:{completed.minute:02d} {completed.strftime('%p').lower()}"
+
     def update_ui(self):
         if self.winner:
             color = X_COLOR if self.winner == "X" else O_COLOR
@@ -255,8 +264,8 @@ class DisappearingTicTacToe:
         self.rules_label.config(text=(f"Keep {self.mark_limit} marks. Your oldest disappears when you place "
                                       f"another. Make three in a row to win.\n\n{hint}"))
         if self.recent_games:
-            lines = [f"{item.get('result', 'Unknown')}\n{item.get('completed_at', '')[:16].replace('T', ' ')}"
-                     for item in reversed(self.recent_games[-4:])]
+            lines = [f"{item.get('result', 'Unknown')}\n{self.format_game_date(item.get('completed_at'))}"
+                     for item in reversed(self.recent_games[-3:])]
             self.history_label.config(text="\n".join(lines))
         else:
             self.history_label.config(text="Completed rounds will show here.")
