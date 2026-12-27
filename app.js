@@ -15,6 +15,7 @@ const elements = {
   createRoom: document.querySelector("#create-room"), joinForm: document.querySelector("#join-room-form"), roomCode: document.querySelector("#room-code"),
   joinPlayerName: document.querySelector("#join-player-name"),
   roomSession: document.querySelector("#room-session"), roomCodeDisplay: document.querySelector("#room-code-display"),
+  roomNameForm: document.querySelector("#room-name-form"), roomOwnName: document.querySelector("#room-own-name"),
   copyRoomCode: document.querySelector("#copy-room-code"), leaveRoom: document.querySelector("#leave-room"),
 };
 
@@ -119,8 +120,10 @@ function onRoomState(nextState) {
   Object.assign(players, gameState.players);
   elements.nameX.value = players.X;
   elements.nameO.value = players.O;
+  if (roomSession) elements.roomOwnName.value = players[roomSession.symbol];
   elements.limit.value = String(gameState.markLimit);
   document.querySelector(`input[name="difficulty"][value="${gameState.difficulty}"]`).checked = true;
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ players, markLimit: gameState.markLimit, difficulty: gameState.difficulty })); } catch { /* Room state still applies for this session. */ }
   if (!wasComplete && gameState.winner) { wins[gameState.winner] += 1; saveCompletedRound(); }
   else if (!wasComplete && gameState.draw) { wins.draws += 1; saveCompletedRound(); }
   render();
@@ -240,6 +243,17 @@ async function leaveRoom() {
   } catch (error) { setOnlineError(error); }
   clearRoomSession("You left the online room.");
   elements.leaveRoom.disabled = false;
+}
+
+function renameOwnPlayer(event) {
+  event.preventDefault();
+  const name = elements.roomOwnName.value.trim();
+  if (!roomSession || !name) return;
+  if (!roomSocket || roomSocket.readyState !== WebSocket.OPEN) {
+    setOnlineError(new Error("Wait for the room connection before changing your name."));
+    return;
+  }
+  roomSocket.send(JSON.stringify({ type: "rename", name }));
 }
 
 function formatDate(value) {
@@ -362,6 +376,7 @@ elements.exportGames.addEventListener("click", exportGames);
 elements.clearGames.addEventListener("click", clearGames);
 elements.createRoom.addEventListener("click", createRoom);
 elements.joinForm.addEventListener("submit", joinRoom);
+elements.roomNameForm.addEventListener("submit", renameOwnPlayer);
 elements.leaveRoom.addEventListener("click", leaveRoom);
 elements.copyRoomCode.addEventListener("click", async () => {
   try { await navigator.clipboard.writeText(roomSession.roomCode); elements.copyRoomCode.textContent = "Copied"; }

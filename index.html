@@ -77,6 +77,13 @@
           </form>
           <div id="room-session" class="room-session" hidden>
             <p>Room code <strong id="room-code-display"></strong></p>
+            <form id="room-name-form" class="room-name-form">
+              <label for="room-own-name">Your room name</label>
+              <div class="join-room-row">
+                <input id="room-own-name" maxlength="24" autocomplete="name" placeholder="Your name" required>
+                <button class="secondary-button" type="submit">Save</button>
+              </div>
+            </form>
             <div class="room-session-actions">
               <button id="copy-room-code" class="text-button" type="button">Copy code</button>
               <button id="leave-room" class="text-button danger-text" type="button">Leave room</button>

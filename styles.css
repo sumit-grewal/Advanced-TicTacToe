@@ -135,6 +135,8 @@ legend, .limit-field > span { margin-bottom: 7px; color: var(--muted); font-size
 .secondary-button:disabled, .primary-button:disabled { opacity: .55; cursor: wait; }
 .room-session { padding-top: 9px; border-top: 1px solid var(--line); }
 .room-session p { margin: 0 0 6px; color: var(--muted); font-size: .77rem; }
+.room-name-form { display: grid; gap: 6px; margin: 8px 0; }
+.room-name-form > label { color: var(--muted); font-size: .75rem; }
 .room-session strong { margin-left: 5px; color: var(--gold); font-size: 1rem; letter-spacing: .13em; }
 .room-session-actions { display: flex; justify-content: space-between; }
 .online-panel [hidden] { display: none; }

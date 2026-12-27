@@ -206,7 +206,7 @@ export class GameRoom {
       socket.send(JSON.stringify({ type: "error", message: "Invalid room message." }));
       return;
     }
-    if (message?.type !== "move" && message?.type !== "new-round") {
+    if (message?.type !== "move" && message?.type !== "new-round" && message?.type !== "rename") {
       socket.send(JSON.stringify({ type: "error", message: "Unsupported room action." }));
       return;
     }
@@ -214,6 +214,16 @@ export class GameRoom {
     const room = await this.ctx.storage.get("room");
     if (!room || !attachment || room.tokens[attachment.symbol] === null) {
       socket.send(JSON.stringify({ type: "error", message: "Room session expired." }));
+      return;
+    }
+    if (message.type === "rename") {
+      const name = cleanName(message.name, room.gameState.players[attachment.symbol]);
+      room.gameState.players[attachment.symbol] = name;
+      room.gameState.moves = room.gameState.moves.map((move) => move.symbol === attachment.symbol ? { ...move, player: name } : move);
+      room.updatedAt = Date.now();
+      await this.ctx.storage.put("room", room);
+      await this.refreshExpiry();
+      this.broadcast(room);
       return;
     }
     if (message.type === "new-round") {
