@@ -22,6 +22,8 @@ The web files are at the root of the `web-version` branch. In the repository's *
 
 The browser version supports named X and O players, a mark limit from 3 to 9, Easy and Hard difficulty, wins and draws, and a recent-games list. The last 10 completed rounds and settings are saved in the current browser's local storage. Use **Export** to download the game history as `last_10_games.json`, or **Clear** to remove it after confirming.
 
+The `multiplayer-foundation` branch extracts the game rules into a serializable state module and documents the provider-neutral realtime contract. It is preparation only; online rooms need a chosen realtime service. See [MULTIPLAYER.md](MULTIPLAYER.md).
+
 ## Desktop version
 
 The Tkinter app is `disappearing_tictactoe.py`. Python 3.10 or later with Tkinter is recommended. Run it with:

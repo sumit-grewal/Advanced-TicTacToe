@@ -1,10 +1,7 @@
+import { applyMove, createGameState, findWinningLine } from "./game-state.js";
+
 const SETTINGS_KEY = "disappearing-tictactoe-settings-v1";
 const HISTORY_KEY = "disappearing-tictactoe-games-v1";
-const WIN_LINES = [
-  [0, 1, 2], [3, 4, 5], [6, 7, 8],
-  [0, 3, 6], [1, 4, 7], [2, 5, 8],
-  [0, 4, 8], [2, 4, 6],
-];
 
 const elements = {
   form: document.querySelector("#settings-form"),
@@ -44,74 +41,41 @@ let difficulty = savedSettings.difficulty === "hard" ? "hard" : "easy";
 let records = Array.isArray(readJson(HISTORY_KEY, [])) ? readJson(HISTORY_KEY, []).slice(-10) : [];
 let wins = { X: 0, O: 0, draws: 0 };
 
-let board = Array(9).fill(null);
-let queues = { X: [], O: [] };
-let turn = "X";
-let winner = null;
-let draw = false;
-let moves = [];
-let seenPositions = new Set();
-
-function positionKey() {
-  return JSON.stringify([turn, queues.X, queues.O]);
-}
+let gameState = createGameState({ players, markLimit, difficulty });
 
 function startRound() {
-  board = Array(9).fill(null);
-  queues = { X: [], O: [] };
-  turn = "X";
-  winner = null;
-  draw = false;
-  moves = [];
-  seenPositions = new Set([positionKey()]);
+  gameState = createGameState({ players, markLimit, difficulty });
   render();
 }
 
-function hasWon(symbol) {
-  return WIN_LINES.some((line) => line.every((index) => board[index] === symbol));
-}
-
 function onCellClick(index) {
-  if (winner || draw || board[index] !== null) return;
-
-  const player = turn;
-  board[index] = player;
-  queues[player].push(index);
-  let disappeared = null;
-  if (queues[player].length > markLimit) {
-    disappeared = queues[player].shift();
-    board[disappeared] = null;
+  if (gameState.winner || gameState.draw || gameState.board[index] !== null) return;
+  try {
+    gameState = applyMove(gameState, index);
+  } catch {
+    return;
   }
-  moves.push({ player: players[player], symbol: player, placed: index, disappeared });
 
-  if (hasWon(player)) {
-    winner = player;
-    wins[player] += 1;
+  if (gameState.winner) {
+    wins[gameState.winner] += 1;
     saveCompletedRound();
-  } else {
-    turn = player === "X" ? "O" : "X";
-    const nextPosition = positionKey();
-    if (seenPositions.has(nextPosition) || board.every((mark) => mark !== null)) {
-      draw = true;
-      wins.draws += 1;
-      saveCompletedRound();
-    } else {
-      seenPositions.add(nextPosition);
-    }
+  } else if (gameState.draw) {
+    wins.draws += 1;
+    saveCompletedRound();
   }
   render();
 }
 
 function saveCompletedRound() {
-  const result = winner ? `${players[winner]} (${winner})` : "Draw";
+  const result = gameState.winner ? `${players[gameState.winner]} (${gameState.winner})` : "Draw";
   records = [...records, {
     completed_at: new Date().toISOString(),
     result,
-    winner_symbol: winner,
+    winner_symbol: gameState.winner,
     players: { ...players },
-    marks_to_keep: markLimit,
-    difficulty,
-    moves: moves.map((move) => ({ ...move })),
+    marks_to_keep: gameState.markLimit,
+    difficulty: gameState.difficulty,
+    moves: gameState.moves.map((move) => ({ ...move })),
   }].slice(-10);
   try {
     localStorage.setItem(HISTORY_KEY, JSON.stringify(records));
@@ -144,23 +108,23 @@ function renderHistory() {
 
 function renderBoard() {
   elements.board.replaceChildren();
-  const winningLine = winner ? WIN_LINES.find((line) => line.every((index) => board[index] === winner)) : null;
-  for (let index = 0; index < board.length; index += 1) {
-    const symbol = board[index];
+  const winningLine = gameState.winner ? findWinningLine(gameState.board, gameState.winner) : null;
+  for (let index = 0; index < gameState.board.length; index += 1) {
+    const symbol = gameState.board[index];
     const cell = document.createElement("button");
     const row = Math.floor(index / 3) + 1;
     const column = (index % 3) + 1;
     cell.type = "button";
     cell.className = `cell${symbol ? ` cell-${symbol.toLowerCase()}` : ""}`;
     if (winningLine?.includes(index)) cell.classList.add("winning-cell");
-    cell.disabled = Boolean(symbol || winner || draw);
+    cell.disabled = Boolean(symbol || gameState.winner || gameState.draw);
     cell.setAttribute("aria-label", symbol ? `Row ${row}, column ${column}: ${symbol}, ${players[symbol]}` : `Row ${row}, column ${column}, empty`);
     if (symbol) {
       const mark = document.createElement("span");
       mark.className = "cell-mark";
       mark.textContent = symbol;
       cell.append(mark);
-      if (difficulty === "easy" && queues[symbol][0] === index) {
+      if (gameState.difficulty === "easy" && gameState.queues[symbol][0] === index) {
         const dot = document.createElement("span");
         dot.className = "age-dot";
         dot.setAttribute("aria-hidden", "true");
@@ -175,23 +139,22 @@ function renderBoard() {
 }
 
 function render() {
-  const activeSymbol = winner || (draw ? null : turn);
-  if (winner) {
-    elements.status.textContent = `${players[winner]} wins!`;
+  if (gameState.winner) {
+    elements.status.textContent = `${players[gameState.winner]} wins!`;
     elements.pill.textContent = "ROUND OVER";
-    elements.pill.className = `turn-pill ${winner.toLowerCase()}-pill`;
-  } else if (draw) {
+    elements.pill.className = `turn-pill ${gameState.winner.toLowerCase()}-pill`;
+  } else if (gameState.draw) {
     elements.status.textContent = "Repeating position · Draw";
     elements.pill.textContent = "ROUND OVER";
     elements.pill.className = "turn-pill draw-pill";
   } else {
-    elements.status.textContent = `${players[turn]}'s turn`;
-    elements.pill.textContent = `${turn} · ${players[turn]}`;
-    elements.pill.className = `turn-pill ${turn.toLowerCase()}-pill`;
+    elements.status.textContent = `${players[gameState.turn]}'s turn`;
+    elements.pill.textContent = `${gameState.turn} · ${players[gameState.turn]}`;
+    elements.pill.className = `turn-pill ${gameState.turn.toLowerCase()}-pill`;
   }
 
-  elements.rules.textContent = `Keep ${markLimit} marks. Your oldest disappears when you place another. Make three in a row to win.`;
-  elements.hint.textContent = difficulty === "easy" ? "Easy shows a dot on your oldest mark." : "Hard hides the age hint.";
+  elements.rules.textContent = `Keep ${gameState.markLimit} marks. Your oldest disappears when you place another. Make three in a row to win.`;
+  elements.hint.textContent = gameState.difficulty === "easy" ? "Easy shows a dot on your oldest mark." : "Hard hides the age hint.";
   elements.scoreX.textContent = `${players.X} (X): ${wins.X}`;
   elements.scoreO.textContent = `${players.O} (O): ${wins.O}`;
   elements.draws.textContent = `${wins.draws} ${wins.draws === 1 ? "draw" : "draws"}`;
