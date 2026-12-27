@@ -204,8 +204,12 @@ async function joinRoom(event) {
   const submit = elements.joinForm.querySelector("button[type=submit]");
   submit.disabled = true;
   try {
-    const result = await apiRequest(`/api/rooms/${code}/join`, { method: "POST", body: JSON.stringify({ playerName: elements.joinPlayerName.value.trim() || "Player O" }) });
+    const guestName = elements.joinPlayerName.value.trim();
+    const result = await apiRequest(`/api/rooms/${code}/join`, { method: "POST", body: JSON.stringify({ playerName: guestName || "Player O" }) });
     roomSession = { roomCode: code, symbol: result.symbol, playerToken: result.playerToken, round: result.round ?? 1 };
+    players.O = result.state.players.O;
+    elements.nameO.value = players.O;
+    try { localStorage.setItem(SETTINGS_KEY, JSON.stringify({ players, markLimit, difficulty })); } catch { /* Room can still start if browser storage is unavailable. */ }
     saveRoomSession();
     roomPresence = { joined: true, connected: { X: false, O: false } };
     onRoomState(result.state);
