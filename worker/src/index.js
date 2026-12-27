@@ -112,12 +112,13 @@ export class GameRoom {
     const room = {
       gameState,
       tokens: { X: crypto.randomUUID(), O: null },
+      round: 1,
       createdAt: Date.now(),
       updatedAt: Date.now(),
     };
     await this.ctx.storage.put("room", room);
     await this.refreshExpiry();
-    return jsonResponse({ symbol: "X", playerToken: room.tokens.X, state: gameState }, 201);
+    return jsonResponse({ symbol: "X", playerToken: room.tokens.X, state: gameState, round: room.round }, 201);
   }
 
   async joinRoom(request) {
@@ -136,7 +137,7 @@ export class GameRoom {
     await this.ctx.storage.put("room", room);
     await this.refreshExpiry();
     this.broadcast(room);
-    return jsonResponse({ symbol: "O", playerToken: room.tokens.O, state: room.gameState }, 200);
+    return jsonResponse({ symbol: "O", playerToken: room.tokens.O, state: room.gameState, round: room.round }, 200);
   }
 
   async leaveRoom(request) {
@@ -205,7 +206,7 @@ export class GameRoom {
       socket.send(JSON.stringify({ type: "error", message: "Invalid room message." }));
       return;
     }
-    if (message?.type !== "move") {
+    if (message?.type !== "move" && message?.type !== "new-round") {
       socket.send(JSON.stringify({ type: "error", message: "Unsupported room action." }));
       return;
     }
@@ -213,6 +214,17 @@ export class GameRoom {
     const room = await this.ctx.storage.get("room");
     if (!room || !attachment || room.tokens[attachment.symbol] === null) {
       socket.send(JSON.stringify({ type: "error", message: "Room session expired." }));
+      return;
+    }
+    if (message.type === "new-round") {
+      const markLimit = Number.isInteger(message.markLimit) ? Math.min(9, Math.max(3, message.markLimit)) : room.gameState.markLimit;
+      const difficulty = message.difficulty === "hard" ? "hard" : "easy";
+      room.gameState = createGameState({ players: room.gameState.players, markLimit, difficulty });
+      room.round = (room.round ?? 1) + 1;
+      room.updatedAt = Date.now();
+      await this.ctx.storage.put("room", room);
+      await this.refreshExpiry();
+      this.broadcast(room);
       return;
     }
     if (message.expectedRevision !== room.gameState.revision) {
@@ -242,7 +254,7 @@ export class GameRoom {
   }
 
   broadcast(room) {
-    const stateMessage = JSON.stringify({ type: "state", state: room.gameState });
+    const stateMessage = JSON.stringify({ type: "state", state: room.gameState, round: room.round ?? 1 });
     for (const socket of this.ctx.getWebSockets()) {
       try { socket.send(stateMessage); } catch { /* disconnected sockets are removed by Cloudflare */ }
     }

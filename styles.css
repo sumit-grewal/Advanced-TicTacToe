@@ -127,7 +127,8 @@ legend, .limit-field > span { margin-bottom: 7px; color: var(--muted); font-size
 .join-room-form { display: grid; gap: 6px; }
 .join-room-form > label { color: var(--muted); font-size: .75rem; }
 .join-room-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px; }
-.join-room-row input { min-width: 0; padding: 8px 9px; color: var(--text); border: 1px solid transparent; border-radius: 8px; background: var(--cell); text-transform: uppercase; letter-spacing: .1em; }
+.join-room-form > input, .join-room-row input { min-width: 0; padding: 8px 9px; color: var(--text); border: 1px solid transparent; border-radius: 8px; background: var(--cell); }
+.join-room-row input { text-transform: uppercase; letter-spacing: .1em; }
 .join-room-row input:focus { outline: 2px solid var(--o); }
 .secondary-button { padding: 8px 12px; color: var(--text); border: 1px solid var(--line); border-radius: 8px; background: #263641; font-weight: 700; cursor: pointer; }
 .secondary-button:hover { background: #334651; }

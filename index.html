@@ -67,6 +67,8 @@
           <p id="online-status" class="online-status" aria-live="polite">Play on this device, or create a room to play across devices.</p>
           <button id="create-room" class="primary-button online-action" type="button">Create online room</button>
           <form id="join-room-form" class="join-room-form">
+            <label for="join-player-name">Your name</label>
+            <input id="join-player-name" maxlength="24" autocomplete="name" placeholder="Your name">
             <label for="room-code">Join with room code</label>
             <div class="join-room-row">
               <input id="room-code" maxlength="6" autocomplete="off" placeholder="ABC123" aria-label="Six-character room code">

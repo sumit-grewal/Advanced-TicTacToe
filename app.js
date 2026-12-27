@@ -13,6 +13,7 @@ const elements = {
   exportGames: document.querySelector("#export-games"), clearGames: document.querySelector("#clear-games"),
   onlineBadge: document.querySelector("#online-badge"), onlineStatus: document.querySelector("#online-status"),
   createRoom: document.querySelector("#create-room"), joinForm: document.querySelector("#join-room-form"), roomCode: document.querySelector("#room-code"),
+  joinPlayerName: document.querySelector("#join-player-name"),
   roomSession: document.querySelector("#room-session"), roomCodeDisplay: document.querySelector("#room-code-display"),
   copyRoomCode: document.querySelector("#copy-room-code"), leaveRoom: document.querySelector("#leave-room"),
 };
@@ -72,6 +73,8 @@ function setOnlineMessage(message, connected = false) {
   elements.createRoom.hidden = Boolean(roomSession);
   elements.joinForm.hidden = Boolean(roomSession);
   elements.roomCodeDisplay.textContent = roomSession?.roomCode ?? "";
+  elements.nameX.disabled = Boolean(roomSession);
+  elements.nameO.disabled = Boolean(roomSession);
 }
 
 function setOnlineError(error) {
@@ -99,12 +102,12 @@ function onCellClick(index) {
 }
 
 function saveCompletedRound() {
-  if (roomSession && records.some((record) => record.room_code === roomSession.roomCode && record.completed_revision === gameState.revision)) return;
+  if (roomSession && records.some((record) => record.room_code === roomSession.roomCode && record.room_round === roomSession.round)) return;
   const result = gameState.winner ? `${gameState.players[gameState.winner]} (${gameState.winner})` : "Draw";
   records = [...records, {
     completed_at: new Date().toISOString(), result, winner_symbol: gameState.winner,
     players: { ...gameState.players }, marks_to_keep: gameState.markLimit, difficulty: gameState.difficulty,
-    ...(roomSession ? { room_code: roomSession.roomCode, completed_revision: gameState.revision } : {}),
+    ...(roomSession ? { room_code: roomSession.roomCode, room_round: roomSession.round } : {}),
     moves: gameState.moves.map((move) => ({ ...move })),
   }].slice(-10);
   try { localStorage.setItem(HISTORY_KEY, JSON.stringify(records)); } catch { /* Current session and export remain available. */ }
@@ -138,7 +141,10 @@ function connectRoom() {
     let message;
     try { message = JSON.parse(event.data); } catch { return; }
     if (message.type === "state") {
-      try { onRoomState(message.state); } catch (error) { setOnlineError(error); }
+      try {
+        if (Number.isInteger(message.round)) roomSession.round = message.round;
+        onRoomState(message.state);
+      } catch (error) { setOnlineError(error); }
     } else if (message.type === "presence") {
       roomPresence = message;
       const bothReady = message.joined && message.connected.X && message.connected.O;
@@ -171,11 +177,11 @@ async function createRoom() {
   elements.createRoom.disabled = true;
   try {
     const result = await apiRequest("/api/rooms", { method: "POST", body: JSON.stringify({
-      players: { X: elements.nameX.value.trim() || "Player X", O: elements.nameO.value.trim() || "Player O" },
+      players: { X: elements.nameX.value.trim() || "Player X", O: "Player O" },
       markLimit: Math.min(9, Math.max(3, Number.parseInt(elements.limit.value, 10) || 3)),
       difficulty: document.querySelector('input[name="difficulty"]:checked')?.value ?? "easy",
     }) });
-    roomSession = { roomCode: result.roomCode, symbol: result.symbol, playerToken: result.playerToken };
+    roomSession = { roomCode: result.roomCode, symbol: result.symbol, playerToken: result.playerToken, round: result.round ?? 1 };
     saveRoomSession();
     roomPresence = { joined: false, connected: { X: false, O: false } };
     onRoomState(result.state);
@@ -188,13 +194,13 @@ async function createRoom() {
 async function joinRoom(event) {
   event.preventDefault();
   if (!API_BASE_URL) { setOnlineError(new Error("Cloudflare room service is not configured yet. Set API_BASE_URL in cloudflare-config.js after deploying the Worker.")); return; }
-  const code = elements.roomCode.value.trim().toUpperCase();
+  const code = elements.roomCode.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
   if (!/^[A-Z0-9]{6}$/.test(code)) { setOnlineError(new Error("Enter the six-character room code.")); return; }
   const submit = elements.joinForm.querySelector("button[type=submit]");
   submit.disabled = true;
   try {
-    const result = await apiRequest(`/api/rooms/${code}/join`, { method: "POST", body: JSON.stringify({ playerName: elements.nameO.value.trim() || "Player O" }) });
-    roomSession = { roomCode: code, symbol: result.symbol, playerToken: result.playerToken };
+    const result = await apiRequest(`/api/rooms/${code}/join`, { method: "POST", body: JSON.stringify({ playerName: elements.joinPlayerName.value.trim() || "Player O" }) });
+    roomSession = { roomCode: code, symbol: result.symbol, playerToken: result.playerToken, round: result.round ?? 1 };
     saveRoomSession();
     roomPresence = { joined: true, connected: { X: false, O: false } };
     onRoomState(result.state);
@@ -307,7 +313,13 @@ function render() {
 
 function applySettings(event) {
   event.preventDefault();
-  if (roomSession) { setOnlineError(new Error("Leave the online room before changing the round settings.")); return; }
+  if (roomSession) {
+    if (!roomSocket || roomSocket.readyState !== WebSocket.OPEN) { setOnlineError(new Error("Wait for the room connection before starting a new round.")); return; }
+    markLimit = Math.min(9, Math.max(3, Number.parseInt(elements.limit.value, 10) || gameState.markLimit));
+    difficulty = document.querySelector('input[name="difficulty"]:checked')?.value === "hard" ? "hard" : "easy";
+    roomSocket.send(JSON.stringify({ type: "new-round", markLimit, difficulty }));
+    return;
+  }
   players.X = elements.nameX.value.trim() || "Player X";
   players.O = elements.nameO.value.trim() || "Player O";
   markLimit = Math.min(9, Math.max(3, Number.parseInt(elements.limit.value, 10) || 3));
@@ -349,6 +361,7 @@ elements.copyRoomCode.addEventListener("click", async () => {
 });
 elements.nameX.value = players.X;
 elements.nameO.value = players.O;
+elements.joinPlayerName.value = players.O;
 elements.limit.value = String(markLimit);
 document.querySelector(`input[name="difficulty"][value="${difficulty}"]`).checked = true;
 if (API_BASE_URL) setOnlineMessage("Create a room or enter a code to play online.", false);

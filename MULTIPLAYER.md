@@ -21,11 +21,12 @@ Edit `cloudflare-config.js` and set `API_BASE_URL` to that HTTPS URL, without a 
 
 ## Play
 
-1. Open the published page on device one, enter both names and the round settings, then choose **Create online room**.
+1. Open the published page on device one, enter the X player's name and round settings, then choose **Create online room**.
 2. Share the six-character code with the other player.
-3. On device two, enter the O player's name, type the code under **Join with room code**, and choose **Join**.
+3. On device two, enter their name under **Your name**, type the code under **Join with room code**, and choose **Join**. The code can be entered with or without spaces or hyphens.
 4. Keep the page open on both devices. The board accepts a move only from the device assigned to the current turn. Reloading a tab attempts to reconnect to that tab's saved room session.
-5. **Leave room** releases the O seat or closes the room when X leaves.
+5. Either player can use **Apply · New round** to start another round in the same room. Player names stay fixed for that room.
+6. **Leave room** releases the O seat or closes the room when X leaves.
 
 ## Service details
 
