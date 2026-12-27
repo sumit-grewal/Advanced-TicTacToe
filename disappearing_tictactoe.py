@@ -2,7 +2,7 @@ import json
 import tkinter as tk
 from datetime import datetime
 from pathlib import Path
-from tkinter import font as tkfont
+from tkinter import font as tkfont, messagebox
 
 
 BG = "#101820"
@@ -108,7 +108,14 @@ class DisappearingTicTacToe:
         history_panel = tk.Frame(right_area, bg=PANEL, width=260, padx=16, pady=13)
         history_panel.pack(side="right", fill="y")
         history_panel.pack_propagate(False)
-        tk.Label(history_panel, text="RECENT ROUNDS", font=("Segoe UI", 9, "bold"), fg=GOLD, bg=PANEL).pack(anchor="w")
+        history_header = tk.Frame(history_panel, bg=PANEL)
+        history_header.pack(fill="x")
+        tk.Label(history_header, text="RECENT ROUNDS", font=("Segoe UI", 9, "bold"), fg=GOLD, bg=PANEL).pack(side="left")
+        self.clear_history_button = tk.Button(history_header, text="Clear", command=self.clear_history,
+                                              bg=PANEL, fg=X_COLOR, activebackground=PANEL,
+                                              activeforeground="#FFAA99", relief="flat", bd=0,
+                                              padx=0, font=("Segoe UI", 9), cursor="hand2")
+        self.clear_history_button.pack(side="right")
         history_body = tk.Frame(history_panel, bg=PANEL)
         history_body.pack(fill="both", expand=True, pady=(7, 0))
         self.history_label = tk.Text(history_body, height=7, wrap="word", font=self.small_font,
@@ -262,6 +269,20 @@ class DisappearingTicTacToe:
         hour = completed.hour % 12 or 12
         return f"{completed.strftime('%d %b %Y')}, {hour}:{completed.minute:02d} {completed.strftime('%p').lower()}"
 
+    def clear_history(self):
+        if not self.recent_games:
+            return
+        if not messagebox.askyesno("Clear recent rounds", "Delete all saved recent rounds? This cannot be undone.",
+                                   parent=self.root):
+            return
+        try:
+            self.records_path.unlink(missing_ok=True)
+        except OSError as exc:
+            messagebox.showerror("Could not clear history", str(exc), parent=self.root)
+            return
+        self.recent_games = []
+        self.update_ui()
+
     def update_ui(self):
         if self.winner:
             color = X_COLOR if self.winner == "X" else O_COLOR
@@ -277,6 +298,7 @@ class DisappearingTicTacToe:
         self.score_x.config(text=f"{self.player_names['X']} (X): {self.x_wins}")
         self.score_o.config(text=f"{self.player_names['O']} (O): {self.o_wins}")
         self.score_draw.config(text=f"{self.draws} draws")
+        self.clear_history_button.config(state="normal" if self.recent_games else "disabled")
         hint = "Easy shows a dot on your oldest mark." if self.difficulty == "Easy" else "Hard hides the age hint."
         self.rules_label.config(text=(f"Keep {self.mark_limit} marks. Your oldest disappears when you place "
                                       f"another. Make three in a row to win.\n\n{hint}"))

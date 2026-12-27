@@ -40,4 +40,4 @@ Completed rounds are stored in:
 Documents/DisappearingTicTacToe/last_10_games.json
 ```
 
-The JSON file contains up to the 10 most recently completed rounds, including player names, settings, result, completion time, and move details.
+The JSON file contains up to the 10 most recently completed rounds, including player names, settings, result, completion time, and move details. Use **Clear** in the recent-rounds panel to remove saved history after confirming.
