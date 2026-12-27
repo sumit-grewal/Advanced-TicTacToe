@@ -23,8 +23,8 @@ class DisappearingTicTacToe:
         self.root = root
         root.title("Disappearing Tic-Tac-Toe")
         root.configure(bg=BG)
-        root.geometry("1050x760")
-        root.minsize(760, 650)
+        root.geometry("1320x760")
+        root.minsize(1050, 650)
 
         self.title_font = tkfont.Font(family="Segoe UI", size=25, weight="bold")
         self.body_font = tkfont.Font(family="Segoe UI", size=11)
@@ -57,8 +57,8 @@ class DisappearingTicTacToe:
         sidebar = tk.Frame(content, bg=BG, width=286)
         sidebar.pack(side="left", fill="y")
         sidebar.pack_propagate(False)
-        game = tk.Frame(content, bg=BG)
-        game.pack(side="right", fill="both", expand=True, padx=(18, 0))
+        right_area = tk.Frame(content, bg=BG)
+        right_area.pack(side="right", fill="both", expand=True, padx=(18, 0))
 
         settings = tk.Frame(sidebar, bg=PANEL, padx=16, pady=15)
         settings.pack(fill="x")
@@ -105,11 +105,12 @@ class DisappearingTicTacToe:
                                     justify="left", anchor="w", wraplength=245)
         self.rules_label.pack(anchor="w", pady=(7, 0))
 
-        history_panel = tk.Frame(sidebar, bg=PANEL, padx=16, pady=13)
-        history_panel.pack(fill="x", pady=(12, 0))
+        history_panel = tk.Frame(right_area, bg=PANEL, width=260, padx=16, pady=13)
+        history_panel.pack(side="right", fill="y")
+        history_panel.pack_propagate(False)
         tk.Label(history_panel, text="RECENT ROUNDS", font=("Segoe UI", 9, "bold"), fg=GOLD, bg=PANEL).pack(anchor="w")
         history_body = tk.Frame(history_panel, bg=PANEL)
-        history_body.pack(fill="x", pady=(7, 0))
+        history_body.pack(fill="both", expand=True, pady=(7, 0))
         self.history_label = tk.Text(history_body, height=7, wrap="word", font=self.small_font,
                                      fg=MUTED, bg=PANEL, relief="flat", bd=0,
                                      highlightthickness=0, padx=0, pady=0,
@@ -125,6 +126,8 @@ class DisappearingTicTacToe:
         self.history_label.pack(side="left", fill="both", expand=True)
         self.history_scrollbar.pack(side="right", fill="y")
 
+        game = tk.Frame(right_area, bg=BG)
+        game.pack(side="left", fill="both", expand=True, padx=(0, 18))
         self.status_card = tk.Frame(game, bg=PANEL, padx=17, pady=12)
         self.status_card.pack(fill="x", pady=(0, 12))
         self.status_label = tk.Label(self.status_card, text="", font=self.status_font, fg=TEXT, bg=PANEL)
