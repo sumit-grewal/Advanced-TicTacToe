@@ -128,7 +128,7 @@ function formatDate(value) {
 function renderHistory() {
   elements.recent.replaceChildren();
   elements.emptyHistory.hidden = records.length > 0;
-  for (const record of [...records].reverse().slice(0, 3)) {
+  for (const record of [...records].reverse().slice(0, 10)) {
     const row = document.createElement("li");
     const result = document.createElement("span");
     result.textContent = record.result ?? "Completed round";

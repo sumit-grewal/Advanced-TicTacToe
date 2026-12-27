@@ -59,15 +59,6 @@
           <p id="hint-copy" class="hint-copy">Easy shows a dot on your oldest mark.</p>
         </section>
 
-        <section class="panel history-panel">
-          <div class="panel-heading-row">
-            <h2>Recent rounds</h2>
-            <button id="export-games" class="text-button" type="button" title="Download the last 10 games as JSON">Export</button>
-          </div>
-          <ol id="recent-games" class="recent-games" aria-live="polite"></ol>
-          <p id="empty-history" class="empty-history">Finished rounds will appear here.</p>
-          <p class="storage-note">Saved in this browser on this device.</p>
-        </section>
       </aside>
 
       <section class="play-area" aria-label="Game board">
@@ -85,6 +76,18 @@
         </div>
         <p class="keyboard-note">Choose an empty square to place your mark.</p>
       </section>
+
+      <aside class="history-sidebar" aria-label="Recent games">
+        <section class="panel history-panel">
+          <div class="panel-heading-row">
+            <h2>Recent rounds</h2>
+            <button id="export-games" class="text-button" type="button" title="Download the last 10 games as JSON">Export</button>
+          </div>
+          <ol id="recent-games" class="recent-games" aria-live="polite"></ol>
+          <p id="empty-history" class="empty-history">Finished rounds will appear here.</p>
+          <p class="storage-note">Saved in this browser on this device.</p>
+        </section>
+      </aside>
     </div>
     <footer class="page-footer">Disappearing Tic-Tac-Toe <span>·</span> Set your rules, then take turns on the same screen.</footer>
   </main>
