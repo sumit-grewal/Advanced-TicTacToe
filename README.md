@@ -9,7 +9,7 @@ A two-player desktop Tic-Tac-Toe game built with Python and Tkinter. Each player
 - Easy mode shows a dot on each player's oldest mark, which will disappear on their next move. Hard mode hides this hint.
 - Detects wins, full-board draws, and repeating positions.
 - Tracks round scores and saves the last 10 completed games as JSON.
-- Scrollable layout for smaller windows and maximized displays.
+- Compact two-column layout that keeps the board a readable size when the window is maximized.
 
 ## Run from source
 
