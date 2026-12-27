@@ -22,6 +22,7 @@ const elements = {
   recent: document.querySelector("#recent-games"),
   emptyHistory: document.querySelector("#empty-history"),
   exportGames: document.querySelector("#export-games"),
+  clearGames: document.querySelector("#clear-games"),
 };
 
 function readJson(key, fallback) {
@@ -128,6 +129,7 @@ function formatDate(value) {
 function renderHistory() {
   elements.recent.replaceChildren();
   elements.emptyHistory.hidden = records.length > 0;
+  elements.clearGames.disabled = records.length === 0;
   for (const record of [...records].reverse().slice(0, 10)) {
     const row = document.createElement("li");
     const result = document.createElement("span");
@@ -224,8 +226,21 @@ function exportGames() {
   URL.revokeObjectURL(url);
 }
 
+function clearGames() {
+  if (!records.length) return;
+  if (!window.confirm("Clear all saved recent rounds from this browser? This cannot be undone.")) return;
+  records = [];
+  try {
+    localStorage.removeItem(HISTORY_KEY);
+  } catch {
+    // The visible history is still cleared for this session.
+  }
+  renderHistory();
+}
+
 elements.form.addEventListener("submit", applySettings);
 elements.exportGames.addEventListener("click", exportGames);
+elements.clearGames.addEventListener("click", clearGames);
 elements.nameX.value = players.X;
 elements.nameO.value = players.O;
 elements.limit.value = String(markLimit);

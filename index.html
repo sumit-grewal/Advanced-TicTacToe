@@ -81,7 +81,10 @@
         <section class="panel history-panel">
           <div class="panel-heading-row">
             <h2>Recent rounds</h2>
-            <button id="export-games" class="text-button" type="button" title="Download the last 10 games as JSON">Export</button>
+            <div class="history-actions">
+              <button id="clear-games" class="text-button danger-text" type="button">Clear</button>
+              <button id="export-games" class="text-button" type="button" title="Download the last 10 games as JSON">Export</button>
+            </div>
           </div>
           <ol id="recent-games" class="recent-games" aria-live="polite"></ol>
           <p id="empty-history" class="empty-history">Finished rounds will appear here.</p>

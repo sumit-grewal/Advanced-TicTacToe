@@ -20,7 +20,7 @@ The web files are at the root of the `web-version` branch. In the repository's *
 
 `https://sumit-grewal.github.io/Advanced-TicTacToe/`
 
-The browser version supports named X and O players, a mark limit from 3 to 9, Easy and Hard difficulty, wins and draws, and a recent-games list. The last 10 completed rounds and settings are saved in the current browser's local storage. Use **Export** to download the game history as `last_10_games.json`.
+The browser version supports named X and O players, a mark limit from 3 to 9, Easy and Hard difficulty, wins and draws, and a recent-games list. The last 10 completed rounds and settings are saved in the current browser's local storage. Use **Export** to download the game history as `last_10_games.json`, or **Clear** to remove it after confirming.
 
 ## Desktop version
 

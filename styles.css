@@ -119,7 +119,10 @@ legend, .limit-field > span { margin-bottom: 7px; color: var(--muted); font-size
 .rules-panel p { margin: 10px 0 0; color: var(--muted); font-size: .82rem; line-height: 1.55; }
 .rules-panel .hint-copy { color: var(--gold); }
 .panel-heading-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.history-actions { display: flex; align-items: center; gap: 12px; }
 .text-button { padding: 3px 0; color: var(--o); border: 0; background: transparent; font-size: .78rem; cursor: pointer; }
+.text-button:disabled { opacity: .45; cursor: default; }
+.text-button.danger-text { color: var(--x); }
 .text-button:hover { text-decoration: underline; }
 .recent-games { display: grid; gap: 9px; margin: 13px 0 0; padding: 0; list-style: none; }
 .recent-games li { display: grid; gap: 2px; color: var(--text); font-size: .8rem; }
