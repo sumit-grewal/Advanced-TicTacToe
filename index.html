@@ -59,6 +59,29 @@
           <p id="hint-copy" class="hint-copy">Easy shows a dot on your oldest mark.</p>
         </section>
 
+        <section class="panel online-panel" aria-labelledby="online-heading">
+          <div class="panel-heading-row">
+            <h2 id="online-heading">Online room</h2>
+            <span id="online-badge" class="online-badge">Offline</span>
+          </div>
+          <p id="online-status" class="online-status" aria-live="polite">Play on this device, or create a room to play across devices.</p>
+          <button id="create-room" class="primary-button online-action" type="button">Create online room</button>
+          <form id="join-room-form" class="join-room-form">
+            <label for="room-code">Join with room code</label>
+            <div class="join-room-row">
+              <input id="room-code" maxlength="6" autocomplete="off" placeholder="ABC123" aria-label="Six-character room code">
+              <button class="secondary-button" type="submit">Join</button>
+            </div>
+          </form>
+          <div id="room-session" class="room-session" hidden>
+            <p>Room code <strong id="room-code-display"></strong></p>
+            <div class="room-session-actions">
+              <button id="copy-room-code" class="text-button" type="button">Copy code</button>
+              <button id="leave-room" class="text-button danger-text" type="button">Leave room</button>
+            </div>
+          </div>
+        </section>
+
       </aside>
 
       <section class="play-area" aria-label="Game board">

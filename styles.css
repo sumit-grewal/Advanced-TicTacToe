@@ -118,6 +118,25 @@ legend, .limit-field > span { margin-bottom: 7px; color: var(--muted); font-size
 
 .rules-panel p { margin: 10px 0 0; color: var(--muted); font-size: .82rem; line-height: 1.55; }
 .rules-panel .hint-copy { color: var(--gold); }
+.online-panel { display: grid; gap: 10px; }
+.online-badge { padding: 4px 7px; color: var(--muted); border-radius: 999px; background: var(--cell); font-size: .64rem; font-weight: 750; text-transform: uppercase; letter-spacing: .05em; }
+.online-badge.is-connected { color: #132228; background: var(--o); }
+.online-status { margin: 0; color: var(--muted); font-size: .78rem; line-height: 1.45; }
+.online-status.is-error { color: var(--x); }
+.online-action { margin: 0; }
+.join-room-form { display: grid; gap: 6px; }
+.join-room-form > label { color: var(--muted); font-size: .75rem; }
+.join-room-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 7px; }
+.join-room-row input { min-width: 0; padding: 8px 9px; color: var(--text); border: 1px solid transparent; border-radius: 8px; background: var(--cell); text-transform: uppercase; letter-spacing: .1em; }
+.join-room-row input:focus { outline: 2px solid var(--o); }
+.secondary-button { padding: 8px 12px; color: var(--text); border: 1px solid var(--line); border-radius: 8px; background: #263641; font-weight: 700; cursor: pointer; }
+.secondary-button:hover { background: #334651; }
+.secondary-button:disabled, .primary-button:disabled { opacity: .55; cursor: wait; }
+.room-session { padding-top: 9px; border-top: 1px solid var(--line); }
+.room-session p { margin: 0 0 6px; color: var(--muted); font-size: .77rem; }
+.room-session strong { margin-left: 5px; color: var(--gold); font-size: 1rem; letter-spacing: .13em; }
+.room-session-actions { display: flex; justify-content: space-between; }
+.online-panel [hidden] { display: none; }
 .panel-heading-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .history-actions { display: flex; align-items: center; gap: 12px; }
 .text-button { padding: 3px 0; color: var(--o); border: 0; background: transparent; font-size: .78rem; cursor: pointer; }
